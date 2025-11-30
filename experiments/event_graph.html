@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Enhanced Event Flow Viewer</title>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/standalone/umd/vis-network.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f6f8fa;
+    }
+
+    #network-container {
+      display: flex;
+      height: calc(100vh - 0px);
+      width: 100%;
+    }
+
+    #legend {
+      background: white;
+      padding: 12px;
+      margin: 0;
+      width: 260px;
+      border-right: 1px solid #ddd;
+      box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .color-box {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      display: inline-block;
+      border: 1px solid #888;
+    }
+
+    #mynetwork {
+      flex: 1;
+      height: 100%;
+      border-left: 1px solid #ccc;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="network-container">
+
+  <div id="legend">
+    <div class="legend-item">
+      <span class="color-box" style="background:#26a69a"></span>
+      Valid Path (Orders → Payment → Delivery)
+    </div>
+
+    <div class="legend-item">
+      <span class="color-box" style="background:#ef5350"></span>
+      Auto-Cancel Path (Orders → Failure → Cancellation)
+    </div>
+
+    <div class="legend-item">
+      <span class="color-box" style="background:#97c2fc"></span>
+      Event Table Nodes
+    </div>
+  </div>
+
+  <div id="mynetwork"></div>
+
+</div>
+
+<script>
+  var nodes = new vis.DataSet([
+    {
+      "id": "customers",
+      "label": "customers",
+      "color": "#97c2fc",
+      "shape": "dot",
+      "title": "Customers Table\n\nContains customer attributes such as:\n- Address\n- WalletAmount\n- RiskRating\n\nThese values influence routing decisions in Orders."
+    },
+    {
+      "id": "orders",
+      "label": "orders",
+      "color": "#97c2fc",
+      "shape": "dot",
+      "title": "Orders Table\n\nThis is the main routing node.\nAt this point, the system evaluates:\n\nAuto-Cancel if ANY:\n- Customer.Address == 'North'\n- RiskRating == 'High' AND ProductCategory == 'Fake Goods'\n- WalletAmount < 20\n\nOtherwise \u2192 Payment path."
+    },
+    {
+      "id": "failure",
+      "label": "failure",
+      "color": "#97c2fc",
+      "shape": "dot",
+      "title": "Failure Table\n\nContains auto-cancelled orders.\nThese are routed here when risk or wallet rules fail."
+    },
+    {
+      "id": "cancellation",
+      "label": "cancellation",
+      "color": "#97c2fc",
+      "shape": "dot",
+      "title": "Cancellation Table\n\nFinal step for failed orders.\nRepresents cancelled transactions."
+    },
+    {
+      "id": "payment",
+      "label": "payment",
+      "color": "#97c2fc",
+      "shape": "dot",
+      "title": "Payment Table\n\nValid orders proceed here.\nRepresents payment processing activity."
+    },
+    {
+      "id": "delivery",
+      "label": "delivery",
+      "color": "#97c2fc",
+      "shape": "dot",
+      "title": "Delivery Table\n\nFinal step for successful orders.\nRepresents completed deliveries."
+    }
+  ]);
+
+  var edges = new vis.DataSet([
+    {
+      "from": "customers",
+      "to": "orders",
+      "arrows": "to",
+      "label": "customers.CustomerID",
+      "title": "customers.CustomerID"
+    },
+    {
+      "from": "orders",
+      "to": "failure",
+      "arrows": "to",
+      "label": "failure.OrderID",
+      "title": "Order proceeds to Failure when:\n- Customer.Address == 'North'\n- RiskRating == 'High'\n- ProductCategory == 'Fake Goods'",
+      "color": {"color": "#ef5350"},
+      "smooth": {"type": "curvedCW", "roundness": 0.4}
+    },
+    {
+      "from": "orders",
+      "to": "payment",
+      "arrows": "to",
+      "label": "payment.OrderID",
+      "title": "Order proceeds to Payment when:\n- Customer.Address != 'North'\n- WalletAmount >= 20\n- NOT (HighRisk & FakeGoods)",
+      "color": {"color": "#26a69a"},
+      "smooth": {"type": "curvedCCW", "roundness": 0.4}
+    },
+    {
+      "from": "failure",
+      "to": "cancellation",
+      "arrows": "to",
+      "label": "failure.OrderID",
+      "title": "failure.OrderID"
+    },
+    {
+      "from": "payment",
+      "to": "delivery",
+      "arrows": "to",
+      "label": "payment.OrderID",
+      "title": "payment.OrderID"
+    }
+  ]);
+
+  var container = document.getElementById("mynetwork");
+  var data = { nodes: nodes, edges: edges };
+
+  var options = {
+    interaction: { hover: true },
+    physics: {
+      enabled: true,
+      barnesHut: {
+        gravitationalConstant: -3000,
+        springLength: 200,
+        springConstant: 0.04
+      }
+    },
+    edges: {
+      smooth: { enabled: true, type: 'dynamic' }
+    }
+  };
+
+  var network = new vis.Network(container, data, options);
+</script>
+
+
+</body>
+</html>

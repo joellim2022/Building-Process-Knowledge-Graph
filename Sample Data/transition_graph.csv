@@ -1,0 +1,24 @@
+From,To_List
+customers,"['customer_addresses', 'customer_payment_methods', 'orders']"
+customer_addresses,[]
+customer_payment_methods,[]
+restaurants,"['menu_items', 'restaurant_locations']"
+restaurant_locations,[]
+menu_items,['menu_item_options']
+menu_item_options,[]
+drivers,['driver_vehicles']
+driver_vehicles,[]
+orders,"['delivery_requests', 'kitchen_tickets', 'order_discounts', 'order_items', 'order_status_events', 'payment_authorizations', 'support_tickets', 'verification_requests']"
+order_items,[]
+order_discounts,[]
+order_status_events,[]
+verification_requests,['verification_results']
+verification_results,['manual_reviews']
+manual_reviews,[]
+kitchen_tickets,[]
+delivery_requests,['delivery_assignments']
+delivery_assignments,"['delivery_status_events', 'driver_vehicles', 'drivers']"
+delivery_status_events,[]
+support_tickets,[]
+payment_authorizations,['payment_captures']
+payment_captures,[]
