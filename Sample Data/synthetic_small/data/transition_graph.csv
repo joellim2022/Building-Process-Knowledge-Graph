@@ -1,0 +1,5 @@
+State,NextStates
+Customers,{Orders}
+Orders,"{Payment, Failure}"
+Payment,{Delivery}
+Failure,{Cancellation}
